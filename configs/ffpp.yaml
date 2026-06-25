@@ -1,0 +1,16 @@
+dataset: ffplusplus
+data_root: data/FaceForensics++_C23
+csv_path: data/FaceForensics++_C23/csv/FF++_Metadata_Shuffled.csv
+out_dir: outputs/ffplusplus
+pretrain_ckpt: outputs/cremad/ckpt_best.pt
+model_variant: visual_only
+epochs: 8
+batch_size: 8
+lr: 5e-5
+embed_dim: 256
+freeze_visual: false
+num_workers: 4
+num_classes: 2
+align_weight: 0.0
+seed: 42
+val_ratio: 0.1

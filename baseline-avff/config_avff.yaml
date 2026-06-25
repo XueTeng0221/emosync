@@ -1,0 +1,72 @@
+# =============================================================================
+# AVFF: Audio-Visual Feature Fusion — Reproduction Config
+# =============================================================================
+# Oorloff et al., CVPR 2024
+#
+# 路径B: 使用预训练编码器作为 Stage-1 backbone，仅训练 Stage-2 分类器
+# =============================================================================
+
+# ---- Pre-trained Backbone (Stage 1 substitute) ----
+backbone:
+  # Visual encoder: ViT-based, pre-trained
+  visual:
+    type: "vit"
+    model: "vit_base_patch16_224"
+    pretrained: true
+    freeze: true
+    visual_dim: 768
+
+  # Audio encoder: CNN-based, trained from scratch (HF blocked)
+  audio:
+    type: "cnn"
+    model: ""
+    pretrained: false
+    freeze: false           # trainable — no pre-trained audio model available
+    audio_dim: 768
+
+# ---- AVFF Stage 2 Architecture ----
+avff:
+  embed_dim: 512             # common token dimension after projection
+  num_slices: 8              # temporal slices
+  a2v_layers: 1              # transformer blocks in A2V/V2A
+  a2v_heads: 8
+  patch_reduction_layers: 3  # MLP layers in Ψa, Ψv
+  classifier_layers: 4       # MLP layers in Γ
+  dropout: 0.1
+
+# ---- Data ----
+data:
+  dataset: "fakeavceleb"
+  # --- npz mode (fast) — point to pre-extracted file ---
+  npz_path: "data/fakeavceleb_full.npz"          # full dataset pre-extraction (was: fakeavceleb_2k.npz)
+  # --- live mode (slow) — used when npz_path doesn't exist ---
+  fakeavceleb_root: "data/FakeAVCeleb_v1.2/FakeAVCeleb_v1.2"
+  fakeavceleb_csv: "data/FakeAVCeleb_v1.2/{split}.csv"
+  # Preprocessing
+  fps: 5
+  audio_sr: 16000
+  clip_duration: 1.6         # seconds (→ 8 frames @ 5fps)
+  visual_frames: 8           # per clip (reduced for VRAM)
+  audio_frames: 768          # mel frames per clip
+  face_size: 224             # ViT-B/16 requires 224×224
+  mel_bins: 128
+
+# ---- Training ----
+train:
+  epochs: 30
+  batch_size: 16            # .npz mode can fit larger batches
+  lr: 1.0e-4
+  optimizer: "adamw"
+  weight_decay: 0.05
+  scheduler: "cosine_restart"
+  warmup_epochs: 5
+  seed: 42
+  train_ratio: 0.85         # train/val split (npz mode)
+  checkpoint: ""             # resume from outputs/models/last_checkpoint.pt
+  use_amp: true
+
+# ---- Output ----
+output:
+  model_dir: "outputs/models"
+  log_dir: "outputs/logs"
+  results: "outputs/results.json"

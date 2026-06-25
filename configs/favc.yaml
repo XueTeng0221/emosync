@@ -1,0 +1,16 @@
+dataset: fakeavceleb
+data_root: data/FakeAVCeleb_v1.2/FakeAVCeleb_v1.2
+csv_path: data/FakeAVCeleb_v1.2/FakeAVCeleb_v1.2/meta_data.csv
+out_dir: outputs/fakeavceleb
+pretrain_ckpt: outputs/cremad/ckpt_best.pt
+model_variant: av_cross_attention
+epochs: 1
+batch_size: 8
+lr: 5e-5
+embed_dim: 256
+freeze_visual: false
+num_workers: 4
+num_classes: 2
+align_weight: 0.1
+seed: 42
+val_ratio: 0.1
